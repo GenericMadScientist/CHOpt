@@ -71,7 +71,6 @@ public:
     [[nodiscard]] virtual bool overlaps() const = 0;
     [[nodiscard]] virtual bool resolution_rounded_whammy() const = 0;
     [[nodiscard]] virtual bool round_tick_gap() const = 0;
-    [[nodiscard]] virtual SightRead::Tick snap_gap() const = 0;
     [[nodiscard]] virtual SpEngineValues sp_engine_values() const = 0;
     [[nodiscard]] virtual SpGainMode sp_gain_mode() const = 0;
     [[nodiscard]] virtual double sp_gain_rate() const = 0;
@@ -135,10 +134,6 @@ public:
         return true;
     }
     [[nodiscard]] bool round_tick_gap() const override { return true; }
-    [[nodiscard]] SightRead::Tick snap_gap() const override
-    {
-        return SightRead::Tick {0};
-    }
     [[nodiscard]] SpEngineValues sp_engine_values() const override
     {
         return {.phrase_amount = 0.25,
@@ -271,10 +266,6 @@ public:
         return false;
     }
     [[nodiscard]] bool round_tick_gap() const override { return false; }
-    [[nodiscard]] SightRead::Tick snap_gap() const override
-    {
-        return SightRead::Tick {0};
-    }
     [[nodiscard]] SpEngineValues sp_engine_values() const override
     {
         return {.phrase_amount = 0.25,
@@ -358,10 +349,6 @@ public:
         return false;
     }
     [[nodiscard]] bool round_tick_gap() const override { return false; }
-    [[nodiscard]] SightRead::Tick snap_gap() const override
-    {
-        return SightRead::Tick {2};
-    }
     [[nodiscard]] SpEngineValues sp_engine_values() const override
     {
         return {.phrase_amount = 0.25,
@@ -467,10 +454,6 @@ public:
         return false;
     }
     [[nodiscard]] bool round_tick_gap() const override { return false; }
-    [[nodiscard]] SightRead::Tick snap_gap() const override
-    {
-        return SightRead::Tick {0};
-    }
     [[nodiscard]] SpEngineValues sp_engine_values() const override
     {
         return {.phrase_amount = 0.25,
@@ -554,10 +537,6 @@ public:
         return false;
     }
     [[nodiscard]] bool round_tick_gap() const override { return false; }
-    [[nodiscard]] SightRead::Tick snap_gap() const override
-    {
-        return SightRead::Tick {2};
-    }
     [[nodiscard]] SpEngineValues sp_engine_values() const override
     {
         return {.phrase_amount = 0.251,
@@ -674,10 +653,6 @@ public:
         return false;
     }
     [[nodiscard]] bool round_tick_gap() const override { return false; }
-    [[nodiscard]] SightRead::Tick snap_gap() const override
-    {
-        return SightRead::Tick {0};
-    }
     [[nodiscard]] SpEngineValues sp_engine_values() const override
     {
         return {.phrase_amount = 0.25,
