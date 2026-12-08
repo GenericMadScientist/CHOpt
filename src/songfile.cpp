@@ -129,6 +129,39 @@ bool parse_per_difficulty_sp(Game game)
 {
     return game == Game::GuitarHeroOne || game == Game::GuitarHeroTwo;
 }
+
+bool snap_chords(Game game)
+{
+    switch (game) {
+    case Game::GuitarHeroOne:
+    case Game::GuitarHeroTwo:
+    case Game::RockBand:
+    case Game::RockBandThree:
+        return true;
+    case Game::CloneHero:
+    case Game::FortniteFestival:
+    case Game::GuitarHeroThree:
+    case Game::GuitarHeroAerosmith:
+    case Game::Yarg:
+        return false;
+    default:
+        throw std::invalid_argument("Invalid Game");
+    }
+}
+
+SightRead::ParserOptions parser_options(Game game)
+{
+    return {
+        .permitted_instruments = permitted_instruments(game),
+        .allow_open_chords = allow_open_chords(game),
+        .chart_solo_parsing_behaviour = solo_parsing_behaviour(game),
+        .midi_permit_solos = parse_solos(game),
+        .midi_use_sustain_cutoff_threshold = use_sustain_cutoff_threshold(game),
+        .midi_normalise_disjoint_sustains = normalise_disjoint_sustains(game),
+        .midi_consecutive_note_ons_cancel = consecutive_note_ons_cancel(game),
+        .midi_parse_per_difficulty_sp = parse_per_difficulty_sp(game),
+        .midi_snap_chords = snap_chords(game)};
+}
 }
 
 SongFile::SongFile(const std::string& filename)
@@ -180,36 +213,26 @@ SightRead::Song SongFile::load_song(Game game) const
 {
     switch (m_file_type) {
     case FileType::Chart: {
-        std::string_view chart {
+        const std::string_view chart {
             reinterpret_cast<const char*>(m_loaded_file.data()), // NOLINT
             m_loaded_file.size()};
-        SightRead::ChartParser parser {m_metadata};
-        parser.permit_instruments(permitted_instruments(game))
-            .solo_parsing_behaviour(solo_parsing_behaviour(game))
-            .allow_open_chords(allow_open_chords(game));
+        const SightRead::ChartParser parser {m_metadata, parser_options(game)};
         return parser.parse(chart);
     }
     case FileType::Midi: {
-        std::span<const std::uint8_t> midi_buffer {m_loaded_file.data(),
-                                                   m_loaded_file.size()};
-        SightRead::MidiParser parser {m_metadata};
-        parser.permit_instruments(permitted_instruments(game))
-            .parse_solos(parse_solos(game))
-            .allow_open_chords(allow_open_chords(game))
-            .use_sustain_cutoff_threshold(use_sustain_cutoff_threshold(game))
-            .normalise_disjoint_sustains(normalise_disjoint_sustains(game))
-            .consecutive_note_ons_cancel(consecutive_note_ons_cancel(game))
-            .parse_per_difficulty_sp(parse_per_difficulty_sp(game));
+        const std::span<const std::uint8_t> midi_buffer {m_loaded_file.data(),
+                                                         m_loaded_file.size()};
+        const SightRead::MidiParser parser {m_metadata, parser_options(game)};
         return parser.parse(midi_buffer);
     }
     case FileType::QbMidi: {
-        std::span<const std::uint8_t> qb_midi_buffer {m_loaded_file.data(),
-                                                      m_loaded_file.size()};
+        const std::span<const std::uint8_t> qb_midi_buffer {
+            m_loaded_file.data(), m_loaded_file.size()};
         if (!m_console.has_value()) {
             throw std::runtime_error("No console with .mid.qb");
         }
-        SightRead::QbMidiParser parser {m_metadata, m_file_song_name,
-                                        *m_console};
+        const SightRead::QbMidiParser parser {m_metadata, m_file_song_name,
+                                              *m_console};
         return parser.parse(qb_midi_buffer);
     }
     }

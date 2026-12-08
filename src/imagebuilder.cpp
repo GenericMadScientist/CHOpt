@@ -744,34 +744,31 @@ void ImageBuilder::set_total_score(const PointSet& points,
     m_total_score = no_sp_score + path.score_boost;
 }
 
-ImageBuilder make_builder(SightRead::Song& song,
-                          const SightRead::NoteTrack& track,
+ImageBuilder make_builder(SightRead::Song& song, SightRead::NoteTrack track,
                           const Settings& settings,
                           const std::function<void(const char*)>& write,
                           const std::atomic<bool>* terminate)
 {
-    auto new_track
-        = track.snap_chords(settings.pathing_settings.engine->snap_gap());
     if (track.track_type() == SightRead::TrackType::Drums) {
-        apply_drum_settings(new_track, song, settings.pathing_settings);
+        apply_drum_settings(track, song, settings.pathing_settings);
     }
     song.speedup(settings.speed);
     const auto& tempo_map = song.global_data().tempo_map();
 
-    auto builder = build_with_engine_params(new_track, settings);
+    auto builder = build_with_engine_params(track, settings);
     builder.add_song_header(song.global_data());
     builder.add_practice_sections(song.global_data().practice_sections(),
                                   tempo_map);
 
     if (track.track_type() == SightRead::TrackType::Drums) {
-        builder.add_drum_fills(new_track);
+        builder.add_drum_fills(track);
     }
 
     if (settings.draw_bpms) {
         builder.add_bpms(tempo_map);
     }
 
-    const auto solos = new_track.solos(settings.pathing_settings.drum_settings);
+    const auto solos = track.solos(settings.pathing_settings.drum_settings);
     if (settings.draw_solos) {
         builder.add_solo_sections(solos, tempo_map);
     }
@@ -790,7 +787,7 @@ ImageBuilder make_builder(SightRead::Song& song,
                                         .unison_phrases = unison_phrases};
 
     const ProcessedSong processed_track {
-        new_track, duration_data, settings.pathing_settings, settings.speed};
+        track, duration_data, settings.pathing_settings, settings.speed};
     Path path;
 
     if (!settings.blank) {
@@ -803,11 +800,11 @@ ImageBuilder make_builder(SightRead::Song& song,
         if (is_rb_drums) {
             write("Optimisation disabled for Rock Band drums, planned for a "
                   "future release");
-            builder.add_sp_phrases(new_track, unison_phrases, path);
+            builder.add_sp_phrases(track, unison_phrases, path);
         } else if (is_yarg_drums) {
             write("Optimisation disabled for YARG drums, planned for a future "
                   "release");
-            builder.add_sp_phrases(new_track, unison_phrases, path);
+            builder.add_sp_phrases(track, unison_phrases, path);
         } else {
             write("Optimising, please wait...");
             const Optimiser optimiser {&processed_track, terminate,
@@ -815,12 +812,12 @@ ImageBuilder make_builder(SightRead::Song& song,
                                        settings.pathing_settings.whammy_delay};
             path = optimiser.optimal_path();
             write(processed_track.path_summary(path).c_str());
-            builder.add_sp_phrases(new_track, unison_phrases, path);
+            builder.add_sp_phrases(track, unison_phrases, path);
             builder.add_sp_acts(processed_track.points(), tempo_map, path);
             builder.activation_opacity() = settings.opacity;
         }
     } else {
-        builder.add_sp_phrases(new_track, unison_phrases, path);
+        builder.add_sp_phrases(track, unison_phrases, path);
     }
 
     builder.add_measure_values(processed_track.points(), tempo_map, path);
@@ -833,7 +830,7 @@ ImageBuilder make_builder(SightRead::Song& song,
             settings.pathing_settings.engine->sp_engine_values());
     }
     builder.set_total_score(processed_track.points(), solos, path);
-    const auto& bres = new_track.bres();
+    const auto& bres = track.bres();
     if (!bres.empty()) {
         builder.add_bre(bres.back(), tempo_map,
                         *settings.pathing_settings.engine, settings.speed);
