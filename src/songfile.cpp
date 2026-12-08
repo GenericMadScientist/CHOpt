@@ -139,6 +139,8 @@ bool has_harmonix_parsing(Game game)
     }
 }
 
+bool is_rb3(Game game) { return game == Game::RockBandThree; }
+
 SightRead::ParserOptions parser_options(Game game)
 {
     return {.permitted_instruments = permitted_instruments(game),
@@ -150,7 +152,8 @@ SightRead::ParserOptions parser_options(Game game)
             .midi_normalise_disjoint_sustains = has_harmonix_parsing(game),
             .midi_consecutive_note_ons_cancel = has_harmonix_parsing(game),
             .midi_parse_per_difficulty_sp = parse_per_difficulty_sp(game),
-            .midi_snap_chords = has_harmonix_parsing(game)};
+            .midi_snap_chords = has_harmonix_parsing(game),
+            .midi_automatic_hopo_chords_on_keys = is_rb3(game)};
 }
 }
 
