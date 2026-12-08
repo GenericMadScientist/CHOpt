@@ -1,0 +1,17 @@
+[
+  {
+    "activations": [
+      "1: 5th Y (Y)",
+      "2(+1): 5th G (YB)",
+      "2: 9th B",
+      "2(+1): 2nd RO (O)",
+      "1: 1st BO (Y)",
+      "2: NN"
+    ],
+    "engine": "rb3",
+    "instrument": "keys",
+    "no_sp_score": 120437,
+    "summary": "1-2(+1)-2-2(+1)-1-2",
+    "total_score": 157621
+  }
+]
