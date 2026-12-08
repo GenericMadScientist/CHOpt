@@ -115,22 +115,12 @@ bool use_sustain_cutoff_threshold(Game game)
     return game == Game::CloneHero || game == Game::Yarg;
 }
 
-bool normalise_disjoint_sustains(Game game)
-{
-    return game == Game::GuitarHeroOne || game == Game::GuitarHeroTwo;
-}
-
-bool consecutive_note_ons_cancel(Game game)
-{
-    return game == Game::GuitarHeroOne || game == Game::GuitarHeroTwo;
-}
-
 bool parse_per_difficulty_sp(Game game)
 {
     return game == Game::GuitarHeroOne || game == Game::GuitarHeroTwo;
 }
 
-bool snap_chords(Game game)
+bool has_harmonix_parsing(Game game)
 {
     switch (game) {
     case Game::GuitarHeroOne:
@@ -151,16 +141,16 @@ bool snap_chords(Game game)
 
 SightRead::ParserOptions parser_options(Game game)
 {
-    return {
-        .permitted_instruments = permitted_instruments(game),
-        .allow_open_chords = allow_open_chords(game),
-        .chart_solo_parsing_behaviour = solo_parsing_behaviour(game),
-        .midi_permit_solos = parse_solos(game),
-        .midi_use_sustain_cutoff_threshold = use_sustain_cutoff_threshold(game),
-        .midi_normalise_disjoint_sustains = normalise_disjoint_sustains(game),
-        .midi_consecutive_note_ons_cancel = consecutive_note_ons_cancel(game),
-        .midi_parse_per_difficulty_sp = parse_per_difficulty_sp(game),
-        .midi_snap_chords = snap_chords(game)};
+    return {.permitted_instruments = permitted_instruments(game),
+            .allow_open_chords = allow_open_chords(game),
+            .chart_solo_parsing_behaviour = solo_parsing_behaviour(game),
+            .midi_permit_solos = parse_solos(game),
+            .midi_use_sustain_cutoff_threshold
+            = use_sustain_cutoff_threshold(game),
+            .midi_normalise_disjoint_sustains = has_harmonix_parsing(game),
+            .midi_consecutive_note_ons_cancel = has_harmonix_parsing(game),
+            .midi_parse_per_difficulty_sp = parse_per_difficulty_sp(game),
+            .midi_snap_chords = has_harmonix_parsing(game)};
 }
 }
 
