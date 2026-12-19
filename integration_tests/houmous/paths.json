@@ -1,0 +1,16 @@
+[
+  {
+    "activations": [
+      "2: 4th RB (RY)",
+      "2: 1st G (Y)",
+      "3: 1st R (R)",
+      "2: NN",
+      "3(+1): 24th B (G)",
+      "2: 38th B (G)"
+    ],
+    "average_multiplier": 5.116,
+    "no_sp_score": 479480,
+    "summary": "2-2-3-2-3(+1)-2",
+    "total_score": 604504
+  }
+]
