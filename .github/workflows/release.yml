@@ -100,9 +100,7 @@ jobs:
           version: 6.10.*
 
       - name: Install Boost
-        run: |
-          export HOMEBREW_REQUIRE_TAP_TRUST=1
-          brew install boost
+        run: vcpkg install boost-container-hash boost-locale boost-unordered
 
       - name: Make build directory
         run: mkdir build
@@ -111,6 +109,7 @@ jobs:
         working-directory: build
         env:
           CMAKE_BUILD_TYPE: Release
+          CMAKE_TOOLCHAIN_FILE: "/usr/local/share/vcpkg/scripts/buildsystems/vcpkg.cmake"
         run: cmake -DENABLE_LTO=ON -DPACKAGE_TESTS=OFF -DCMAKE_FIND_FRAMEWORK=LAST ..
 
       - name: Build

@@ -48,16 +48,16 @@ jobs:
         with:
           version: 6.10.*
 
-      - name: Install Boost
-        run: |
-          export HOMEBREW_REQUIRE_TAP_TRUST=1
-          brew install boost
+      - name: Install Boost dependencies
+        run: vcpkg install boost-container-hash boost-locale boost-test boost-unordered
 
       - name: Make build directory
         run: mkdir build
 
       - name: Generate build files
         working-directory: build
+        env:
+          CMAKE_TOOLCHAIN_FILE: "/usr/local/share/vcpkg/scripts/buildsystems/vcpkg.cmake"
         run: cmake ..
 
       - name: Build
